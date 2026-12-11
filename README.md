@@ -26,7 +26,7 @@ The laptop resolves the names through its `hosts` file (see below).
 | URL | What |
 |---|---|
 | http://argocd.jobhunt.home | Argo CD UI |
-| http://grafana.jobhunt.home | Grafana (default login admin / prom-operator - change it) |
+| http://grafana.jobhunt.home | Grafana (user `admin`, password from the hand-made Secret `grafana-admin` - see `apps/monitoring.yaml`) |
 | http://prometheus.jobhunt.home | Prometheus UI |
 | http://jobhunt.home | JobHunt application |
 

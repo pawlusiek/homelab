@@ -1,5 +1,10 @@
 # Monitoring: Prometheus (collects metrics) + Grafana (dashboards) + exporters (node, kube-state-metrics).
-# UI: http://grafana.jobhunt.home (admin / prom-operator - change the password after the first login)
+# UI: http://grafana.jobhunt.home - credentials from Secret "grafana-admin" (created by hand, NOT in Git):
+#     kubectl create secret generic grafana-admin -n monitoring \
+#       --from-literal=admin-user=admin --from-literal=admin-password=<password>
+# Why not the chart's generated password: the chart generates a new random password on every render, and Argo CD
+# renders on every sync -> the Secret keeps changing while Grafana's database keeps the first one.
+# (Will move to Sealed Secrets.)
 #     http://prometheus.jobhunt.home
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -18,6 +23,10 @@ spec:
         alertmanager:
           enabled: false                       # no alert routing yet - saves memory
         grafana:
+          admin:
+            existingSecret: grafana-admin
+            userKey: admin-user
+            passwordKey: admin-password
           ingress:
             enabled: true
             ingressClassName: traefik
