@@ -1,0 +1,24 @@
+# JobHunt application: Helm chart from the application's own repository (deploy/chart).
+# The app repo owns WHAT is deployed (chart, image tag); this repo owns THAT it is deployed and where.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: jobhunt
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/pawlusiek/jobhunt.git
+    targetRevision: main
+    path: deploy/chart
+    helm:
+      releaseName: jobhunt
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: jobhunt
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
