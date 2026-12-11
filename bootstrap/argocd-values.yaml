@@ -1,0 +1,31 @@
+# Argo CD Helm values.
+# Used twice: by the one-time manual bootstrap (README, step 2) and afterwards by apps/argocd.yaml,
+# where Argo CD manages its own installation from this file (change it here -> commit -> Argo applies it).
+
+global:
+  domain: argocd.jobhunt.home
+
+configs:
+  params:
+    # Plain HTTP inside the cluster; HTTPS will be terminated at the ingress once cert-manager is in place.
+    server.insecure: true
+
+server:
+  ingress:
+    enabled: false        # turned on together with cert-manager and local DNS (*.jobhunt.home)
+
+# Not needed on a single-user home cluster - saves memory.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+
+# Modest resources: single node, shared with the applications.
+controller:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits:   { memory: 1Gi }
+repoServer:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits:   { memory: 512Mi }

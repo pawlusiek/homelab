@@ -1,0 +1,29 @@
+# Argo CD manages its own installation. Upgrade = change targetRevision (chart version) or
+# bootstrap/argocd-values.yaml, commit, push.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argo-cd
+      targetRevision: 10.20.9                   # pinned (Argo CD v3.6.6), never "latest" - same as the bootstrap
+      helm:
+        releaseName: argocd
+        valueFiles:
+          - $values/bootstrap/argocd-values.yaml
+    - repoURL: https://github.com/pawlusiek/homelab.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: false      # never let Argo delete parts of itself by accident
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true   # Argo CD CRDs are too large for client-side apply
