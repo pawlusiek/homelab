@@ -1,0 +1,30 @@
+# CloudNativePG operator: runs PostgreSQL clusters declared as `Cluster` resources.
+# Applications (e.g. JobHunt) declare their own database in their Helm chart; the operator creates it,
+# generates credentials into a Secret (never in Git), handles restarts, backups and failover.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloudnative-pg
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://cloudnative-pg.github.io/charts
+    chart: cloudnative-pg
+    targetRevision: 0.30.0                     # pinned (operator 1.31.0)
+    helm:
+      releaseName: cnpg
+      valuesObject:
+        resources:
+          requests: { cpu: 50m, memory: 100Mi }
+          limits:   { memory: 256Mi }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cnpg-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

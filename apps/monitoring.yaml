@@ -1,0 +1,65 @@
+# Monitoring: Prometheus (collects metrics) + Grafana (dashboards) + exporters (node, kube-state-metrics).
+# UI: http://grafana.jobhunt.home (admin / prom-operator - change the password after the first login)
+#     http://prometheus.jobhunt.home
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 96.2.1                     # pinned (operator v0.95.2)
+    helm:
+      releaseName: monitoring
+      valuesObject:
+        alertmanager:
+          enabled: false                       # no alert routing yet - saves memory
+        grafana:
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            hosts: [grafana.jobhunt.home]
+          persistence:
+            enabled: true                      # dashboards and password survive restarts
+            size: 2Gi
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits:   { memory: 512Mi }
+        prometheus:
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            hosts: [prometheus.jobhunt.home]
+          prometheusSpec:
+            retention: 7d
+            resources:
+              requests: { cpu: 200m, memory: 512Mi }
+              limits:   { memory: 2Gi }
+            storageSpec:
+              volumeClaimTemplate:
+                spec:
+                  accessModes: [ReadWriteOnce]
+                  resources:
+                    requests: { storage: 10Gi }
+            # pick up ServiceMonitors / PodMonitors from every namespace (JobHunt will add its own)
+            serviceMonitorSelectorNilUsesHelmValues: false
+            podMonitorSelectorNilUsesHelmValues: false
+        # k3s runs these inside one process and does not expose them like kubeadm does:
+        # without disabling, Prometheus shows them as permanently "down".
+        kubeControllerManager: { enabled: false }
+        kubeScheduler:         { enabled: false }
+        kubeProxy:             { enabled: false }
+        kubeEtcd:              { enabled: false }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true                   # the Prometheus CRDs are too large for client-side apply

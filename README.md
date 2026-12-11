@@ -15,6 +15,24 @@ bootstrap/                 used once, by hand
   root-app.yaml            "app of apps" - points Argo CD at apps/
 apps/                      one Argo CD Application per platform component
   argocd.yaml              Argo CD manages its own installation
+  monitoring.yaml          Prometheus + Grafana (kube-prometheus-stack)
+  cloudnative-pg.yaml      PostgreSQL operator - apps declare their databases as `Cluster` resources
+```
+
+## Addresses (home network)
+Traefik (built into k3s) listens on ports 80/443 of the server and routes by host name.
+The laptop resolves the names through its `hosts` file (see below).
+
+| URL | What |
+|---|---|
+| http://argocd.jobhunt.home | Argo CD UI |
+| http://grafana.jobhunt.home | Grafana (default login admin / prom-operator - change it) |
+| http://prometheus.jobhunt.home | Prometheus UI |
+| http://jobhunt.home | JobHunt application |
+
+`C:\Windows\System32\drivers\etc\hosts` (edit as Administrator):
+```
+192.168.1.40  jobhunt.home argocd.jobhunt.home grafana.jobhunt.home prometheus.jobhunt.home
 ```
 
 ## Rules
@@ -34,8 +52,10 @@ kubectl apply -f bootstrap/root-app.yaml
 From then on Argo CD syncs `apps/`, including itself.
 
 ## Roadmap
-- [ ] Argo CD (self-managed, app of apps)
+- [x] Argo CD 3.6.6 (self-managed, app of apps) - bootstrapped 11.12.2026
 - [ ] cert-manager - TLS certificates
 - [ ] Sealed Secrets - encrypted secrets in Git
-- [ ] Local DNS `*.jobhunt.home` + ingress for Argo CD UI
-- [ ] Monitoring: kube-prometheus-stack (Prometheus, Grafana), Loki
+- [x] Ingress + `*.jobhunt.home` names (hosts file) for the UIs
+- [x] Monitoring: kube-prometheus-stack (Prometheus, Grafana)
+- [x] CloudNativePG operator
+- [ ] Loki (logs)

@@ -12,7 +12,9 @@ configs:
 
 server:
   ingress:
-    enabled: false        # turned on together with cert-manager and local DNS (*.jobhunt.home)
+    enabled: true         # http://argocd.jobhunt.home through Traefik (built into k3s); host = global.domain
+    ingressClassName: traefik
+    tls: false            # HTTPS later with cert-manager
 
 # Not needed on a single-user home cluster - saves memory.
 dex:
